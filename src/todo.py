@@ -2,36 +2,33 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import pkgutil
 import sys
-from pathlib import Path
 from types import ModuleType
 
 __all__ = [
-    "discover_feature_modules",
+    "FEATURE_MODULES",
+    "load_feature_modules",
     "build_parser",
     "main",
 ]
 
-_SOURCE_DIR = Path(__file__).resolve().parent
-_EXCLUDED = {"core", "todo", "__init__"}
+FEATURE_MODULES: tuple[str, ...] = ()
 
 
-def discover_feature_modules() -> list[ModuleType]:
-    found: list[tuple[str, ModuleType]] = []
-    for info in pkgutil.iter_modules([str(_SOURCE_DIR)]):
-        name = info.name
-        if name in _EXCLUDED or name.startswith("_"):
-            continue
-        module = importlib.import_module(name)
+def load_feature_modules() -> list[ModuleType]:
+    modules: list[ModuleType] = []
+    for name in FEATURE_MODULES:
+        try:
+            module = importlib.import_module(name)
+        except ModuleNotFoundError as exc:
+            if exc.name == name:
+                continue
+            raise
         register = getattr(module, "register", None)
-        if register is None:
-            continue
         if not callable(register):
-            raise RuntimeError(f"功能模块 {name} 的 register 不是可调用对象")
-        found.append((name, module))
-    found.sort(key=lambda item: item[0])
-    return [module for _, module in found]
+            raise RuntimeError(f"功能模块 {name} 缺少 register(subparsers) 函数")
+        modules.append(module)
+    return modules
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -44,7 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         metavar="<功能>",
     )
-    for module in discover_feature_modules():
+    for module in load_feature_modules():
         module.register(subparsers)
     return parser
 
