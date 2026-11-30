@@ -1,0 +1,31 @@
+# Python 编译与缓存
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# 测试与工具缓存
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# 本地数据与导出文件（默认数据路径见 core.DATA_PATH）
+tasks.json
+out.csv
+*.tmp
+
+# 编辑器与操作系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
