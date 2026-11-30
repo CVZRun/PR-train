@@ -12,7 +12,7 @@ __all__ = [
     "main",
 ]
 
-FEATURE_MODULES: tuple[str, ...] = ()
+FEATURE_MODULES: tuple[str, ...] = ("add", "delete", "done", "list")
 
 
 def load_feature_modules() -> list[ModuleType]:
