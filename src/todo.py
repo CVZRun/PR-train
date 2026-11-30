@@ -1,17 +1,26 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import sys
 from types import ModuleType
 
-import stats
-import search
-import export
+FEATURE_MODULES: tuple[str, ...] = ("add", "delete", "done", "list", "stats", "search", "export")
 
-__all__ = ["FEATURE_MODULES", "build_parser", "main"]
-
-FEATURE_MODULES: tuple[ModuleType, ...] = (stats, search, export)
-
+def load_feature_modules() -> list[ModuleType]:
+    modules: list[ModuleType] = []
+    for name in FEATURE_MODULES:
+        try:
+            module = importlib.import_module(name)
+        except ModuleNotFoundError as exc:
+            if exc.name == name:
+                continue
+            raise
+        register = getattr(module, "register", None)
+        if not callable(register):
+            raise RuntimeError(f"功能模块 {name} 缺少 register(subparsers) 函数")
+        modules.append(module)
+    return modules
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -23,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         metavar="<功能>",
     )
-    for module in FEATURE_MODULES:
+    for module in load_feature_modules():
         module.register(subparsers)
     return parser
 
