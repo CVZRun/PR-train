@@ -5,15 +5,7 @@ import importlib
 import sys
 from types import ModuleType
 
-__all__ = [
-    "FEATURE_MODULES",
-    "load_feature_modules",
-    "build_parser",
-    "main",
-]
-
-FEATURE_MODULES: tuple[str, ...] = ("add", "delete", "done", "list")
-
+FEATURE_MODULES: tuple[str, ...] = ("add", "delete", "done", "list", "stats", "search", "export")
 
 def load_feature_modules() -> list[ModuleType]:
     modules: list[ModuleType] = []
@@ -29,7 +21,6 @@ def load_feature_modules() -> list[ModuleType]:
             raise RuntimeError(f"功能模块 {name} 缺少 register(subparsers) 函数")
         modules.append(module)
     return modules
-
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
